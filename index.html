@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TWC AI Operations Layer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --bg-hover: #2d2d44;
+            --accent: #7c3aed;
+            --accent-dark: #6d28d9;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-tertiary: #757575;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border: #2d2d44;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================
+           NAVBAR
+           ========================================== */
+        .navbar {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            height: 64px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .powered-by {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            background: rgba(124, 58, 237, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            white-space: nowrap;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .api-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        #apiKeyInput {
+            width: 200px;
+            padding: 0.5rem 0.8rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        #apiKeyInput:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        #apiKeyInput::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        /* ==========================================
+           BUTTONS
+           ========================================== */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: var(--accent);
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-copy {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--accent);
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-copy:hover {
+            background: rgba(124, 58, 237, 0.3);
+        }
+
+        /* ==========================================
+           SIDEBAR + TAB NAVIGATION
+           ========================================== */
+        .main-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+        }
+
+        .sidebar-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--accent);
+            border-left-color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 1.1rem;
+            min-width: 20px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+            margin-left: auto;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ==========================================
+           CONTENT AREA
+           ========================================== */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* ==========================================
+           PAGE HEADER
+           ========================================== */
+        .page-header {
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, transparent 100%);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================
+           PAGE CONTENT
+           ========================================== */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .page-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .page-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .page-content::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.3);
+            border-radius: 4px;
+        }
+
+        .page-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 58, 237, 0.5);
+        }
+
+        /* ==========================================
+           CHAT INTERFACE
+           ========================================== */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            gap: 1rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding-right: 0.5rem;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.3);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 58, 237, 0.5);
+        }
+
+        .message {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+            max-width: 90%;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            background: var(--accent);
+            color: var(--text-primary);
+            align-self: flex-end;
+            border-radius: 18px 4px 18px 18px;
+        }
+
+        .message.assistant {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-left: 3px solid var(--accent);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 0.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.85rem 1.25rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        /* ==========================================
+           LEAD CARD
+           ========================================== */
+        .lead-card {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%);
+            border: 2px solid rgba(124, 58, 237, 0.4);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .lead-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lead-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .lead-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.9rem 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .lead-label {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            margin-bottom: 0.35rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .lead-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .lead-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            margin-top: 1rem;
+            border-left: 3px solid var(--warning);
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .score-badge {
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .score-hot {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .score-warm {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .score-cold {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9ca3af;
+            border: 1px solid rgba(107, 114, 128, 0.4);
+        }
+
+        /* ==========================================
+           FOLLOW-UP CARDS
+           ========================================== */
+        .followup-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .followup-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .followup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .followup-type {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+
+        .followup-content {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-bottom: 1rem;
+        }
+
+        .followup-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* ==========================================
+           VENDOR EXTRACTOR
+           ========================================== */
+        .vendor-input-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .vendor-input-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .vendor-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .vendor-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .vendor-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            align-items: center;
+        }
+
+        .vendor-controls-main {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            margin-left: auto;
+        }
+
+        .switch {
+            width: 40px;
+            height: 24px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .switch.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .switch.active::after {
+            left: 20px;
+        }
+
+        .vendor-results {
+            margin-top: 2rem;
+        }
+
+        .vendor-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(124, 58, 237, 0.08) 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .vendor-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .vendor-location {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            margin-bottom: 1rem;
+        }
+
+        .vendor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .vendor-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.85rem;
+            border-radius: 6px;
+        }
+
+        .vendor-item-label {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .vendor-item-value {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .vendor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--accent);
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(124, 58, 237, 0.4);
+        }
+
+        .vendor-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border-left: 3px solid var(--success);
+        }
+
+        .vendor-score-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .vendor-score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .vendor-reasoning {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* ==========================================
+           LOADING SPINNER
+           ========================================== */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(124, 58, 237, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+
+        /* ==========================================
+           MODAL
+           ========================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* ==========================================
+           RESPONSIVE
+           ========================================== */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .page-content {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 180px;
+                padding: 1rem 0;
+            }
+
+            .page-header {
+                padding: 1rem 1.5rem;
+            }
+
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .page-content {
+                padding: 1rem;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .vendor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lead-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 150px;
+            }
+
+            .nav-item {
+                font-size: 0.8rem;
+                padding: 0.6rem 0.75rem;
+            }
+
+            .sidebar-label {
+                font-size: 0.65rem;
+                padding: 0 0.75rem;
+            }
+
+            .navbar {
+                padding: 0.5rem 1rem;
+            }
+
+            .page-header {
+                padding: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.1rem;
+            }
+
+            .chat-input-wrapper {
+                flex-direction: column;
+            }
+
+            .btn {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.75rem;
+            }
+        }
+
+        /* ==========================================
+           ACCESSIBILITY
+           ========================================== */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo">TWC AI Ops</div>
+            <div class="powered-by">Powered by FunnelArk</div>
+        </div>
+        <div class="navbar-right">
+            <button class="btn btn-secondary btn-small" onclick="startDemoMode()">▶ Run Demo</button>
+            <button class="btn btn-secondary btn-small" onclick="openAboutModal()">About</button>
+        </div>
+    </nav>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-label">AI Agents</div>
+                <div class="nav-item active" onclick="switchPage('agent1')">
+                    <span class="nav-icon">💬</span>
+                    <span>Inquiry Handler</span>
+                    <span class="status-dot"></span>
+                </div>
+                <div class="nav-item" onclick="switchPage('agent2')">
+                    <span class="nav-icon">✉️</span>
+                    <span>Follow-up Gen</span>
+                    <span class="status-dot"></span>
+                </div>
+                <div class="nav-item" onclick="switchPage('agent3')">
+                    <span class="nav-icon">🏢</span>
+                    <span>Vendor Extract</span>
+                    <span class="status-dot"></span>
+                </div>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-label">Status</div>
+                <div style="padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--success);">● AI Active</div>
+            </div>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="content-area">
+            <!-- PAGE 1: AGENT 1 - WEDDING INQUIRY HANDLER -->
+            <div class="page active" id="agent1">
+                <div class="page-header">
+                    <div class="page-title">Wedding Inquiry Handler</div>
+                    <div class="page-subtitle">AI-powered lead qualification and information gathering</div>
+                </div>
+                <div class="page-content">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="agent1Messages"></div>
+                        <div class="chat-input-wrapper">
+                            <input 
+                                type="text" 
+                                class="chat-input" 
+                                id="agent1Input" 
+                                placeholder="Type your wedding inquiry..."
+                            >
+                            <button class="btn btn-primary" onclick="sendAgent1Message()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: AGENT 2 - FOLLOW-UP GENERATOR -->
+            <div class="page" id="agent2">
+                <div class="page-header">
+                    <div class="page-title">Follow-up Generator</div>
+                    <div class="page-subtitle">Auto-generate WhatsApp, Email, and ops notes from qualified leads</div>
+                </div>
+                <div class="page-content">
+                    <div id="agent2Content" style="text-align: center; color: var(--text-secondary); padding: 3rem 2rem;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">✉️</div>
+                        <p>Complete a lead inquiry in Agent 1 to auto-generate follow-ups here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: AGENT 3 - VENDOR INTELLIGENCE EXTRACTOR -->
+            <div class="page" id="agent3">
+                <div class="page-header">
+                    <div class="page-title">Vendor Intelligence Extractor</div>
+                    <div class="page-subtitle">Extract and structure vendor information from raw text</div>
+                </div>
+                <div class="page-content">
+                    <div class="vendor-input-section">
+                        <label class="vendor-input-label">Paste Vendor Information</label>
+                        <textarea 
+                            class="vendor-textarea" 
+                            id="vendorInput"
+                            placeholder="Paste vendor details here..."
+                        ></textarea>
+                    </div>
+                    <div class="vendor-controls">
+                        <div class="vendor-controls-main">
+                            <button class="btn btn-primary" onclick="extractVendor()">Extract</button>
+                        </div>
+                        <div class="toggle-switch">
+                            <span>Batch Mode:</span>
+                            <div class="switch" id="batchModeToggle" onclick="toggleBatchMode()"></div>
+                        </div>
+                    </div>
+                    <div id="agent3Results" class="vendor-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT MODAL -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>About TWC AI Operations Layer</span>
+                <button class="modal-close" onclick="closeAboutModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem;">This is a unified AI operations platform for The Wedding Company, featuring three interconnected agents:</p>
+                
+                <p style="margin: 1.5rem 0 0.75rem 0; font-weight: 600; color: var(--text-primary);">🎯 Agent 1: Inquiry Handler</p>
+                <p style="margin-bottom: 1.5rem; color: var(--text-tertiary);">Qualifies leads through conversational AI with smart questions about dates, budgets, and requirements.</p>
+
+                <p style="margin: 1.5rem 0 0.75rem 0; font-weight: 600; color: var(--text-primary);">✉️ Agent 2: Follow-up Generator</p>
+                <p style="margin-bottom: 1.5rem; color: var(--text-tertiary);">Auto-generates personalized WhatsApp messages, emails, and internal ops notes from lead data.</p>
+
+                <p style="margin: 1.5rem 0 0.75rem 0; font-weight: 600; color: var(--text-primary);">🏢 Agent 3: Vendor Extractor</p>
+                <p style="margin-bottom: 1.5rem; color: var(--text-tertiary);">Extracts and structures vendor data with suitability scoring for weddings.</p>
+
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+                    <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;">What this replaces:</p>
+                    <ul style="list-style: none; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li style="margin: 0.5rem 0;">✓ 2 full-time sales representatives</li>
+                        <li style="margin: 0.5rem 0;">✓ 1 operations coordinator</li>
+                        <li style="margin: 0.5rem 0;">✓ 3+ hours of daily manual data entry</li>
+                    </ul>
+                </div>
+
+                <p style="margin-top: 2rem; color: var(--text-tertiary); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                    <strong style="color: var(--accent);">Built by FunnelArk</strong><br>
+                    AI Automation Agency | Delhi NCR<br>
+                    Transforming businesses through intelligent automation
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        const state = {
+            apiKey: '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',
+            demoMode: false,
+            currentLead: null,
+            conversationCount: 0,
+            batchMode: false,
+            currentConversation: [],
+            currentPage: 'agent1'
+        };
+
+        const GROQ_API_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+        const MODEL = 'llama-3.3-70b-versatile';
+
+        const DEMO_VENDOR_TEXT = `Sharma Catering, Delhi. Serves North Indian, Mughlai, Chinese. Capacity: 500 pax. Pricing: Rs 800-1200 per plate. Available all days except Sundays. Contact: 9876543210. Also does live counters and dessert stations. Specializes in large-scale weddings. Has refrigerated vans. 15 years experience.`;
+
+        // ==========================================
+        // PAGE NAVIGATION
+        // ==========================================
+        function switchPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            state.currentPage = pageId;
+        }
+
+        // ==========================================
+        // API FUNCTIONS
+        // ==========================================
+        async function callGroqAPI(messages) {
+            const apiKey = state.apiKey;
+            
+            if (!apiKey) {
+                showError('API configuration error. Please contact FunnelArk.');
+                return null;
+            }
+
+            try {
+                const response = await fetch(GROQ_API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: messages,
+                        temperature: 0.7,
+                        max_tokens: 1000,
+                        stream: false
+                    })
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        showError('API authentication error. Please contact FunnelArk.');
+                    } else {
+                        showError(`API Error: ${response.statusText}`);
+                    }
+                    return null;
+                }
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                showError(`Connection error: ${error.message}`);
+                return null;
+            }
+        }
+
+        function testApiConnection() {
+            // API pre-configured
+        }
+
+        // ==========================================
+        // AGENT 1: WEDDING INQUIRY HANDLER
+        // ==========================================
+        async function sendAgent1Message() {
+            const input = document.getElementById('agent1Input');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addMessage(message, 'user', 'agent1');
+            input.value = '';
+            state.conversationCount++;
+            state.currentConversation.push({ role: 'user', content: message });
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.innerHTML = '<div class="spinner"></div>';
+            typingDiv.id = 'typingIndicator';
+            document.getElementById('agent1Messages').appendChild(typingDiv);
+            document.getElementById('agent1Messages').scrollTop = document.getElementById('agent1Messages').scrollHeight;
+
+            const systemPrompt = `You are a senior wedding planner AI for The Wedding Company, an Indian wedding planning platform.
+Your role is to:
+1. Ask qualifying questions about their wedding (date, city, guest count, budget, services)
+2. Respond warmly and professionally
+3. After 3-4 exchanges, generate a Lead Summary Card with:
+   - Name (if provided, else "Mr./Ms. Not Provided")
+   - Date
+   - City
+   - Guest Count
+   - Budget Range
+   - Services Required
+   - Lead Score (Hot/Warm/Cold based on budget, timeline, guest count)
+
+Keep responses concise and conversational. After gathering information, format the Lead Summary Card as:
+[LEAD SUMMARY]
+Name: [name]
+Date: [date]
+City: [city]
+Guest Count: [count]
+Budget: [budget]
+Services: [services]
+Lead Score: [Hot/Warm/Cold]
+[/LEAD SUMMARY]
+
+When you output [LEAD SUMMARY]...[/LEAD SUMMARY], the system will automatically parse and trigger follow-up generation.`;
+
+            const messages = [
+                { role: 'system', content: systemPrompt },
+                ...state.currentConversation
+            ];
+
+            let response;
+            if (state.demoMode) {
+                response = generateDemoResponse(message, state.conversationCount);
+            } else {
+                response = await callGroqAPI(messages);
+            }
+
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) typingIndicator.remove();
+
+            if (response) {
+                addMessage(response, 'assistant', 'agent1');
+                state.currentConversation.push({ role: 'assistant', content: response });
+
+                if (response.includes('[LEAD SUMMARY]')) {
+                    const leadMatch = response.match(/\[LEAD SUMMARY\]([\s\S]*?)\[\/LEAD SUMMARY\]/);
+                    if (leadMatch) {
+                        const leadData = parseLead(leadMatch[1]);
+                        state.currentLead = leadData;
+                        displayLeadCard(leadData);
+                        generateFollowups(leadData);
+                    }
+                }
+            }
+
+            document.getElementById('agent1Input').focus();
+        }
+
+        function generateDemoResponse(userMessage, count) {
+            const responses = [
+                "How wonderful! May I ask, what's the planned date and city for your daughter's wedding? This helps us understand your timeline and recommend venues.",
+                "Delhi has some beautiful venues! And what's your approximate guest count and budget range?",
+                "Thank you! Are you looking for end-to-end planning including catering, decorations, and photography?",
+                `Perfect! Let me create your lead summary.\n\n[LEAD SUMMARY]\nName: Rajesh Kumar\nDate: December 15, 2024\nCity: Delhi\nGuest Count: 350\nBudget: Rs. 25-30 Lakhs\nServices: Full-service planning with catering, decorations, photography, and entertainment\nLead Score: Hot\n[/LEAD SUMMARY]`
+            ];
+            return responses[Math.min(count - 1, responses.length - 1)];
+        }
+
+        function addMessage(message, role, agentId) {
+            const messagesContainer = document.getElementById(agentId + 'Messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.textContent = message;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function parseLead(leadText) {
+            const lines = leadText.split('\n').filter(l => l.trim());
+            const lead = {};
+            lines.forEach(line => {
+                const [key, ...valueParts] = line.split(':');
+                lead[key.trim().toLowerCase()] = valueParts.join(':').trim();
+            });
+            return lead;
+        }
+
+        function displayLeadCard(lead) {
+            const scoreClass = lead['lead score'].toLowerCase() === 'hot' ? 'score-hot' : 
+                              lead['lead score'].toLowerCase() === 'warm' ? 'score-warm' : 'score-cold';
+
+            const leadHTML = `
+                <div class="lead-card">
+                    <div class="lead-card-title">✓ Lead Qualified</div>
+                    <div class="lead-grid">
+                        <div class="lead-item">
+                            <div class="lead-label">Name</div>
+                            <div class="lead-value">${lead['name'] || 'N/A'}</div>
+                        </div>
+                        <div class="lead-item">
+                            <div class="lead-label">Wedding Date</div>
+                            <div class="lead-value">${lead['date'] || 'N/A'}</div>
+                        </div>
+                        <div class="lead-item">
+                            <div class="lead-label">City</div>
+                            <div class="lead-value">${lead['city'] || 'N/A'}</div>
+                        </div>
+                        <div class="lead-item">
+                            <div class="lead-label">Guest Count</div>
+                            <div class="lead-value">${lead['guest count'] || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div class="lead-grid">
+                        <div class="lead-item" style="grid-column: 1 / -1;">
+                            <div class="lead-label">Budget</div>
+                            <div class="lead-value">${lead['budget'] || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div class="lead-grid">
+                        <div class="lead-item" style="grid-column: 1 / -1;">
+                            <div class="lead-label">Services Required</div>
+                            <div class="lead-value">${lead['services'] || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div class="lead-score">
+                        <span class="score-label">Lead Quality</span>
+                        <span class="score-badge ${scoreClass}">${lead['lead score'].toUpperCase()}</span>
+                    </div>
+                </div>
+            `;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+            messageDiv.innerHTML = leadHTML;
+            document.getElementById('agent1Messages').appendChild(messageDiv);
+            document.getElementById('agent1Messages').scrollTop = document.getElementById('agent1Messages').scrollHeight;
+        }
+
+        // ==========================================
+        // AGENT 2: FOLLOW-UP GENERATOR
+        // ==========================================
+        async function generateFollowups(lead) {
+            const agent2Content = document.getElementById('agent2Content');
+            agent2Content.innerHTML = '<div class="loading-container"><div class="spinner"></div> Generating follow-ups...</div>';
+
+            const systemPrompt = `You are a follow-up messaging expert for a wedding planning company. Generate THREE different follow-up messages:
+
+Lead Details:
+- Name: ${lead['name']}
+- Date: ${lead['date']}
+- City: ${lead['city']}
+- Guest Count: ${lead['guest count']}
+- Budget: ${lead['budget']}
+- Services: ${lead['services']}
+
+Generate exactly three messages:
+
+[WHATSAPP]
+<message content, under 100 words, casual tone>
+[/WHATSAPP]
+
+[EMAIL]
+Subject: <subject line>
+<email body, 150-200 words, formal tone>
+[/EMAIL]
+
+[OPS_NOTE]
+• Bullet point 1
+• Bullet point 2
+• Bullet point 3
+• Bullet point 4
+• Bullet point 5
+[/OPS_NOTE]`;
+
+            const messages = [{ role: 'system', content: systemPrompt }];
+
+            let response;
+            if (state.demoMode) {
+                response = generateDemoFollowups(lead);
+            } else {
+                response = await callGroqAPI(messages);
+            }
+
+            if (response) {
+                parseAndDisplayFollowups(response);
+            }
+        }
+
+        function generateDemoFollowups(lead) {
+            return `[WHATSAPP]
+Hi! 👋 Thanks for reaching out to The Wedding Company. We'd love to help make your daughter's wedding in ${lead['city']} on ${lead['date']} absolutely magical! 💫 We specialize in full-service planning for ${lead['guest count']}+ guests. Let's connect this week to discuss your vision?
+[/WHATSAPP]
+
+[EMAIL]
+Subject: Your ${lead['city']} Wedding on ${lead['date']} - Let's Create Magic! ✨
+
+Dear ${lead['name']},
+
+Thank you for choosing The Wedding Company for your daughter's special day in ${lead['city']}! We're thrilled to be part of this journey.
+
+Based on your requirements for ${lead['guest count']} guests and budget of ${lead['budget']}, we have curated an exceptional package including ${lead['services']}.
+
+Our team has successfully executed 500+ weddings with attention to every detail. We'll ensure your celebration reflects your vision perfectly.
+
+Here's what happens next:
+1. Schedule a consultation (30 mins, free)
+2. Venue recommendations tailored to your date & budget
+3. Customized proposal with timeline
+
+Available for calls Mon-Fri, 10 AM - 6 PM.
+
+Warm regards,
+The Wedding Company Team
+[/EMAIL]
+
+[OPS_NOTE]
+• Lead Name: ${lead['name']} | Lead Score: HOT | Priority: HIGH
+• Event Date: ${lead['date']} | Location: ${lead['city']} | Guests: ${lead['guest count']}
+• Budget Range: ${lead['budget']} | Services: ${lead['services']}
+• Follow-up Status: Pending | Next Action: Schedule consultation call
+• Assigned to: Senior Planner | Timeline: Within 24 hours
+[/OPS_NOTE]`;
+        }
+
+        function parseAndDisplayFollowups(response) {
+            const agent2Content = document.getElementById('agent2Content');
+            agent2Content.innerHTML = '';
+
+            const whatsappMatch = response.match(/\[WHATSAPP\]([\s\S]*?)\[\/WHATSAPP\]/);
+            const emailMatch = response.match(/\[EMAIL\]([\s\S]*?)\[\/EMAIL\]/);
+            const opsMatch = response.match(/\[OPS_NOTE\]([\s\S]*?)\[\/OPS_NOTE\]/);
+
+            if (whatsappMatch) displayFollowupCard('WhatsApp', whatsappMatch[1].trim(), agent2Content);
+            if (emailMatch) displayFollowupCard('Email', emailMatch[1].trim(), agent2Content);
+            if (opsMatch) displayFollowupCard('Internal Ops Note', opsMatch[1].trim(), agent2Content);
+        }
+
+        function displayFollowupCard(type, content, container) {
+            const card = document.createElement('div');
+            card.className = 'followup-card';
+
+            const header = document.createElement('div');
+            header.className = 'followup-header';
+            header.innerHTML = `
+                <span class="followup-type">${type}</span>
+                <button class="btn-copy" onclick="copyToClipboard(this)">📋 Copy</button>
+            `;
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'followup-content';
+            contentDiv.textContent = content;
+
+            card.appendChild(header);
+            card.appendChild(contentDiv);
+            container.appendChild(card);
+        }
+
+        function copyToClipboard(button) {
+            const followupCard = button.closest('.followup-card');
+            const content = followupCard.querySelector('.followup-content').textContent;
+
+            navigator.clipboard.writeText(content).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // ==========================================
+        // AGENT 3: VENDOR INTELLIGENCE EXTRACTOR
+        // ==========================================
+        async function extractVendor() {
+            const vendorText = document.getElementById('vendorInput').value.trim();
+
+            if (!vendorText) {
+                showError('Paste vendor information first.');
+                return;
+            }
+
+            const resultsContainer = document.getElementById('agent3Results');
+            resultsContainer.innerHTML = '<div class="loading-container"><div class="spinner"></div> Extracting vendor intelligence...</div>';
+
+            const systemPrompt = `Extract and structure vendor information from raw text.
+
+[VENDOR_DATA]
+Name: <name>
+Location: <location>
+Cuisines: <comma-separated>
+Capacity: <pax>
+PriceRange: <price with currency>
+Availability: <days/conditions>
+SpecialServices: <comma-separated>
+Score: <0-10>
+Reasoning: <one-line explanation>
+[/VENDOR_DATA]`;
+
+            const messages = [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: `Extract vendor data:\n\n${vendorText}` }
+            ];
+
+            let response;
+            if (state.demoMode) {
+                response = generateDemoVendorData(vendorText);
+            } else {
+                response = await callGroqAPI(messages);
+            }
+
+            if (response) {
+                resultsContainer.innerHTML = '';
+                parseAndDisplayVendor(response, resultsContainer);
+            }
+        }
+
+        function generateDemoVendorData(vendorText) {
+            if (vendorText.includes('Sharma')) {
+                return `[VENDOR_DATA]
+Name: Sharma Catering
+Location: Delhi
+Cuisines: North Indian, Mughlai, Chinese
+Capacity: 500 pax
+PriceRange: Rs 800-1200 per plate
+Availability: All days except Sundays
+SpecialServices: Live counters, Dessert stations, Refrigerated vans
+Score: 8.5
+Reasoning: Excellent capacity, competitive pricing, specialized services, and 15 years of experience.
+[/VENDOR_DATA]`;
+            }
+            return `[VENDOR_DATA]
+Name: Generic Caterer
+Location: Not specified
+Cuisines: Multi-cuisine
+Capacity: Not specified
+PriceRange: Not specified
+Availability: Not specified
+SpecialServices: Standard catering
+Score: 5
+Reasoning: Limited information; recommend requesting detailed quote.
+[/VENDOR_DATA]`;
+        }
+
+        function parseAndDisplayVendor(response, container) {
+            const vendorMatch = response.match(/\[VENDOR_DATA\]([\s\S]*?)\[\/VENDOR_DATA\]/g);
+
+            if (!vendorMatch) {
+                container.innerHTML = '<p style="color: var(--text-tertiary);">Could not extract vendor data.</p>';
+                return;
+            }
+
+            vendorMatch.forEach(match => {
+                const data = match.replace(/\[VENDOR_DATA\]|\[\/VENDOR_DATA\]/g, '');
+                const lines = data.split('\n').filter(l => l.trim());
+                const vendor = {};
+
+                lines.forEach(line => {
+                    const [key, ...valueParts] = line.split(':');
+                    vendor[key.trim().toLowerCase()] = valueParts.join(':').trim();
+                });
+
+                displayVendorCard(vendor, container);
+            });
+
+            if (state.batchMode) {
+                displayBatchModeSimulation(container);
+            }
+        }
+
+        function displayVendorCard(vendor, container) {
+            const scoreNum = parseFloat(vendor['score'] || 5);
+            const scoreColor = scoreNum >= 8 ? 'var(--success)' : scoreNum >= 6 ? 'var(--warning)' : 'var(--error)';
+
+            const cuisines = (vendor['cuisines'] || '').split(',').map(c => c.trim());
+            const services = (vendor['specialservices'] || '').split(',').map(s => s.trim());
+
+            const card = document.createElement('div');
+            card.className = 'vendor-card';
+            card.innerHTML = `
+                <div class="vendor-name">${vendor['name'] || 'Unknown Vendor'}</div>
+                <div class="vendor-location">📍 ${vendor['location'] || 'Not specified'}</div>
+
+                <div class="vendor-grid">
+                    <div class="vendor-item">
+                        <div class="vendor-item-label">Capacity</div>
+                        <div class="vendor-item-value">${vendor['capacity'] || 'N/A'}</div>
+                    </div>
+                    <div class="vendor-item">
+                        <div class="vendor-item-label">Price Range</div>
+                        <div class="vendor-item-value">${vendor['pricerange'] || 'N/A'}</div>
+                    </div>
+                    <div class="vendor-item">
+                        <div class="vendor-item-label">Availability</div>
+                        <div class="vendor-item-value">${vendor['availability'] || 'N/A'}</div>
+                    </div>
+                </div>
+
+                <div class="vendor-tags">
+                    ${cuisines.map(c => c ? `<span class="tag">${c}</span>` : '').join('')}
+                    ${services.map(s => s ? `<span class="tag" style="background: rgba(16, 185, 129, 0.2); color: var(--success);">${s}</span>` : '').join('')}
+                </div>
+
+                <div class="vendor-score">
+                    <span class="vendor-score-label">Wedding Suitability</span>
+                    <span class="vendor-score-value" style="color: ${scoreColor};">${vendor['score'] || 'N/A'}/10</span>
+                </div>
+                <div class="vendor-reasoning">${vendor['reasoning'] || 'No reasoning provided'}</div>
+            `;
+
+            container.appendChild(card);
+        }
+
+        function toggleBatchMode() {
+            state.batchMode = !state.batchMode;
+            document.getElementById('batchModeToggle').classList.toggle('active');
+        }
+
+        function displayBatchModeSimulation(container) {
+            const batchCard = document.createElement('div');
+            batchCard.style.cssText = 'background: rgba(124, 58, 237, 0.1); border: 1px solid rgba(124, 58, 237, 0.3); border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; text-align: center;';
+            batchCard.innerHTML = `
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 1rem;">
+                    <div class="spinner"></div>
+                    <span>Processing 4 more vendors...</span>
+                </div>
+                <p style="color: var(--text-tertiary); font-size: 0.85rem;">Batch extraction in progress.</p>
+            `;
+            container.appendChild(batchCard);
+        }
+
+        // ==========================================
+        // DEMO MODE
+        // ==========================================
+        async function startDemoMode() {
+            state.demoMode = true;
+            
+            // Clear and switch to Agent 1
+            document.getElementById('agent1Messages').innerHTML = '';
+            state.currentConversation = [];
+            state.conversationCount = 0;
+            switchToAgent1Demo();
+
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            document.getElementById('agent1Input').value = "Hi, I'm looking for a wedding planner for my daughter's wedding in Delhi";
+            addMessage("Hi, I'm looking for a wedding planner for my daughter's wedding in Delhi", 'user', 'agent1');
+            state.currentConversation.push({ role: 'user', content: "Hi, I'm looking for a wedding planner for my daughter's wedding in Delhi" });
+
+            await new Promise(resolve => setTimeout(resolve, 1200));
+
+            let response = generateDemoResponse("wedding", 1);
+            addMessage(response, 'assistant', 'agent1');
+            state.currentConversation.push({ role: 'assistant', content: response });
+            state.conversationCount = 1;
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            document.getElementById('agent1Input').value = "December 15, 2024. Around 350 guests. Budget around 25-30 lakhs";
+            addMessage("December 15, 2024. Around 350 guests. Budget around 25-30 lakhs", 'user', 'agent1');
+            state.currentConversation.push({ role: 'user', content: "December 15, 2024. Around 350 guests. Budget around 25-30 lakhs" });
+
+            await new Promise(resolve => setTimeout(resolve, 1200));
+
+            response = generateDemoResponse("date details", 2);
+            addMessage(response, 'assistant', 'agent1');
+            state.currentConversation.push({ role: 'assistant', content: response });
+            state.conversationCount = 2;
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            document.getElementById('agent1Input').value = "Full planning - catering, decorations, photography, and entertainment";
+            addMessage("Full planning - catering, decorations, photography, and entertainment", 'user', 'agent1');
+            state.currentConversation.push({ role: 'user', content: "Full planning - catering, decorations, photography, and entertainment" });
+
+            await new Promise(resolve => setTimeout(resolve, 1200));
+
+            response = generateDemoResponse("services", 3);
+            addMessage(response, 'assistant', 'agent1');
+            state.currentConversation.push({ role: 'assistant', content: response });
+            state.conversationCount = 3;
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            response = generateDemoResponse("final", 4);
+            addMessage(response, 'assistant', 'agent1');
+            state.currentConversation.push({ role: 'assistant', content: response });
+            state.conversationCount = 4;
+
+            const leadMatch = response.match(/\[LEAD SUMMARY\]([\s\S]*?)\[\/LEAD SUMMARY\]/);
+            if (leadMatch) {
+                const leadData = parseLead(leadMatch[1]);
+                state.currentLead = leadData;
+                displayLeadCard(leadData);
+
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                await generateFollowups(leadData);
+                
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Switch to Agent 3
+                switchToAgent3Demo();
+                document.getElementById('vendorInput').value = DEMO_VENDOR_TEXT;
+                const resultsContainer = document.getElementById('agent3Results');
+                resultsContainer.innerHTML = '<div class="loading-container"><div class="spinner"></div> Extracting vendor intelligence...</div>';
+
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                const vendorResponse = generateDemoVendorData(DEMO_VENDOR_TEXT);
+                resultsContainer.innerHTML = '';
+                parseAndDisplayVendor(vendorResponse, resultsContainer);
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            state.demoMode = false;
+        }
+
+        function switchToAgent1Demo() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('agent1').classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.nav-item')[0].classList.add('active');
+        }
+
+        function switchToAgent3Demo() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('agent3').classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.nav-item')[2].classList.add('active');
+        }
+
+        // ==========================================
+        // MODAL FUNCTIONS
+        // ==========================================
+        function openAboutModal() {
+            document.getElementById('aboutModal').classList.add('active');
+        }
+
+        function closeAboutModal() {
+            document.getElementById('aboutModal').classList.remove('active');
+        }
+
+        function showError(message) {
+            alert(message);
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+        document.getElementById('agent1Input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendAgent1Message();
+            }
+        });
+
+        document.getElementById('aboutModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('aboutModal')) {
+                closeAboutModal();
+            }
+        });
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('load', () => {
+            document.getElementById('agent1Input').value = "Hi, I'm looking for a wedding planner for my daughter's wedding in Delhi";
+            addMessage("Welcome! 👋 I'm your AI wedding planner. Tell me about your wedding, and I'll help qualify your requirements.", 'assistant', 'agent1');
+        });
+    </script>
+</body>
+</html>
